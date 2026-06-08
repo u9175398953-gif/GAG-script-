@@ -1,0 +1,51 @@
+-- ServerScriptService/GameSystems.lua
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Create folders if they don't exist
+local SeedsFolder = ReplicatedStorage:FindFirstChild("Seeds")
+local PetsFolder = ReplicatedStorage:FindFirstChild("Pets")
+
+-- Spawn a seed near a player
+local function spawnSeed(player, seedName)
+	if not player.Character then return end
+	if not SeedsFolder then return end
+
+	local seedTemplate = SeedsFolder:FindFirstChild(seedName)
+	if not seedTemplate then return end
+
+	local seed = seedTemplate:Clone()
+	seed.Parent = workspace
+
+	local root = player.Character:FindFirstChild("HumanoidRootPart")
+	if root and seed:IsA("BasePart") then
+		seed.Position = root.Position + Vector3.new(0, 3, 5)
+	end
+end
+
+-- Spawn a pet near a player
+local function spawnPet(player, petName)
+	if not player.Character then return end
+	if not PetsFolder then return end
+
+	local petTemplate = PetsFolder:FindFirstChild(petName)
+	if not petTemplate then return end
+
+	local pet = petTemplate:Clone()
+	pet.Parent = workspace
+
+	local root = player.Character:FindFirstChild("HumanoidRootPart")
+	if root and pet.PrimaryPart then
+		pet:PivotTo(root.CFrame * CFrame.new(5, 0, 0))
+	end
+end
+
+-- Example: give every joining player a seed and pet
+game.Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function()
+		task.wait(2)
+
+		spawnSeed(player, "CandyblossomSeed")
+		spawnPet(player, "Kitsune")
+	end)
+end)
